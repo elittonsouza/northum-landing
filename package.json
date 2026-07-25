@@ -1,0 +1,12 @@
+{
+  "name": "site-northum",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Landing page da Northum — HTML/CSS/JS estático, sem build.",
+  "scripts": {
+    "dev": "serve ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

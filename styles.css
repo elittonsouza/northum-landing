@@ -1,26 +1,31 @@
 /* ==========================================================================
    Northum — Design tokens
+   Brand anchors: navy, white, matte gold. Everything else is derived.
    ========================================================================== */
 :root {
-  --navy: #0F172A;
-  --navy-soft: #16213A;
-  --white: #FFFFFF;
-  --gold: #C8A24A;
-  --gold-soft: #DCC58A;
-  --ink: #0F172A;
-  --ink-muted: #4B5567;
-  --ink-faint: #8891A0;
-  --line: #E4E7EC;
-  --bg-muted: #F7F8FA;
+  --navy: #0F172A;        /* anchor — structure, authority */
+  --navy-deep: #0B121F;   /* layered panels within navy sections */
+  --white: #FFFFFF;       /* anchor — base */
+  --paper: #F6F7FA;       /* cool off-white, alternating section bg (not cream) */
+  --gold: #C8A24A;        /* anchor — surgical accent only */
+  --gold-soft: #DCC583;
 
-  --font-head: 'Space Grotesk', sans-serif;
+  --ink: #0F172A;
+  --slate: #57616F;       /* body copy on light */
+  --slate-soft: #8791A0;
+  --line: #E1E4EA;
+
+  --font-display: 'IBM Plex Sans', sans-serif;
   --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
 
   --radius: 6px;
   --radius-lg: 8px;
 
   --container: 1120px;
-  --section-pad: 112px;
+  --section-pad: 128px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * { box-sizing: border-box; }
@@ -36,7 +41,7 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: var(--font-head);
+  font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.15;
   margin: 0;
@@ -44,11 +49,8 @@ h1, h2, h3 {
 }
 
 p { margin: 0; }
-
 a { color: inherit; text-decoration: none; }
-
 ul { margin: 0; padding: 0; list-style: none; }
-
 img { max-width: 100%; display: block; }
 
 .container {
@@ -56,6 +58,52 @@ img { max-width: 100%; display: block; }
   max-width: var(--container);
   margin: 0 auto;
   padding: 0 24px;
+}
+
+/* Visible keyboard focus everywhere, always — not gated behind reduced motion */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   Signature — the Measure Line
+   A fixed vertical rail, ambient and quiet, tracking scroll position.
+   Desktop only; hidden entirely when motion is reduced (its whole point
+   is scroll-linked movement).
+   ========================================================================== */
+.measure-rail {
+  display: none;
+}
+
+@media (min-width: 1140px) {
+  .measure-rail {
+    display: block;
+    position: fixed;
+    left: 40px;
+    top: 110px;
+    bottom: 110px;
+    width: 1px;
+    background: var(--line);
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .measure-rail__tick {
+    position: absolute;
+    left: -4px;
+    top: 0;
+    width: 9px;
+    height: 2px;
+    background: var(--gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .measure-rail { display: none; }
 }
 
 /* ==========================================================================
@@ -70,8 +118,8 @@ img { max-width: 100%; display: block; }
   font-size: 15px;
   padding: 12px 24px;
   border-radius: var(--radius);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: transform 0.15s var(--ease-out), background 0.15s ease, border-color 0.15s ease;
 }
 
 .btn--gold {
@@ -81,7 +129,7 @@ img { max-width: 100%; display: block; }
 
 .btn--gold:hover {
   background: var(--gold-soft);
-  box-shadow: 0 4px 16px rgba(200, 162, 74, 0.35);
+  transform: translateY(-1px);
 }
 
 .btn--large {
@@ -118,15 +166,15 @@ img { max-width: 100%; display: block; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 76px;
+  height: 80px;
 }
 
 .logo {
-  font-family: var(--font-head);
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 20px;
+  font-size: 19px;
   color: var(--white);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   transition: color 0.25s ease;
 }
 
@@ -146,8 +194,7 @@ img { max-width: 100%; display: block; }
 
 .nav a:hover { color: var(--white); }
 
-.header.is-scrolled .nav a { color: var(--ink-muted); }
-
+.header.is-scrolled .nav a { color: var(--slate); }
 .header.is-scrolled .nav a:hover { color: var(--navy); }
 
 .nav-toggle {
@@ -176,44 +223,92 @@ img { max-width: 100%; display: block; }
 
 /* ==========================================================================
    Hero
+   Choreographed load-in: headline settles, the measure-tick draws under
+   "conversa", then subhead and CTA follow. One orchestrated moment.
    ========================================================================== */
 .hero {
   position: relative;
   background: var(--navy);
-  color: var(--white);
-  padding: 168px 0 120px;
+  padding: 176px 0 128px;
   overflow: hidden;
-}
-
-.hero__grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(200, 162, 74, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(200, 162, 74, 0.08) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 60% at 70% 20%, black 0%, transparent 70%);
-  pointer-events: none;
 }
 
 .hero__inner {
   position: relative;
-  max-width: 780px;
+  max-width: 760px;
 }
 
-.hero h1 {
+.hero__headline,
+.hero__subhead,
+.hero__cta {
+  opacity: 1;
+  transform: none;
+}
+
+.hero__headline {
   font-size: clamp(32px, 4.4vw, 52px);
   color: var(--white);
 }
 
+.hero__accent {
+  position: relative;
+  white-space: nowrap;
+}
+
+.hero__tick {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 3px;
+  width: 100%;
+  background: var(--gold);
+  font-style: normal;
+}
+
 .hero__subhead {
-  margin-top: 24px;
+  display: block;
+  margin-top: 28px;
   font-size: 18px;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.68);
   max-width: 560px;
 }
 
-.hero .btn { margin-top: 40px; }
+.hero__cta {
+  margin-top: 40px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__headline {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: heroRise 0.7s var(--ease-out) 0.05s forwards;
+  }
+
+  .hero__subhead {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: heroRise 0.6s var(--ease-out) 0.55s forwards;
+  }
+
+  .hero__cta {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: heroRise 0.6s var(--ease-out) 0.7s forwards;
+  }
+
+  .hero__tick {
+    width: 0;
+    animation: tickDraw 0.7s var(--ease-out) 0.5s forwards;
+  }
+}
+
+@keyframes heroRise {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tickDraw {
+  to { width: 100%; }
+}
 
 /* ==========================================================================
    Sections
@@ -223,17 +318,31 @@ img { max-width: 100%; display: block; }
 }
 
 .section--muted {
-  background: var(--bg-muted);
+  background: var(--paper);
 }
 
 .eyebrow {
+  position: relative;
   display: inline-block;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  padding-left: 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.eyebrow::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 12px;
+  height: 1px;
+  background: var(--gold);
+  transform: translateY(-50%);
 }
 
 .section h2 {
@@ -244,7 +353,7 @@ img { max-width: 100%; display: block; }
 .section__lead {
   margin-top: 20px;
   font-size: 17px;
-  color: var(--ink-muted);
+  color: var(--slate);
   max-width: 640px;
 }
 
@@ -272,7 +381,7 @@ img { max-width: 100%; display: block; }
 
 .compare__label {
   display: block;
-  font-family: var(--font-head);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 16px;
   margin-bottom: 20px;
@@ -286,19 +395,19 @@ img { max-width: 100%; display: block; }
   padding-left: 22px;
   margin-bottom: 12px;
   font-size: 15px;
-  color: var(--ink-muted);
+  color: var(--slate);
 }
 
 .compare__list li:last-child { margin-bottom: 0; }
 
 .compare__list--bad li::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   top: 9px;
   width: 8px;
   height: 1px;
-  background: var(--ink-faint);
+  background: var(--slate-soft);
 }
 
 .compare__list--good li {
@@ -306,7 +415,7 @@ img { max-width: 100%; display: block; }
 }
 
 .compare__list--good li::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   top: 6px;
@@ -318,6 +427,8 @@ img { max-width: 100%; display: block; }
 
 /* ==========================================================================
    Dashboard mock
+   Each metric locks into a corner-bracket frame and counts up from zero
+   as the block enters view — the raw-signal-to-structured-data motif.
    ========================================================================== */
 .dashboard-mock {
   margin-top: 56px;
@@ -346,7 +457,8 @@ img { max-width: 100%; display: block; }
 
 .dashboard-mock__title {
   margin-left: 12px;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.5);
   font-weight: 500;
 }
@@ -357,18 +469,43 @@ img { max-width: 100%; display: block; }
 }
 
 .metric {
-  padding: 32px 24px;
+  position: relative;
+  padding: 34px 24px;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .metric:last-child { border-right: none; }
 
+.metric::before,
+.metric::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  opacity: 1;
+}
+
+.metric::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1.5px solid var(--gold);
+  border-left: 1.5px solid var(--gold);
+}
+
+.metric::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1.5px solid var(--gold);
+  border-right: 1.5px solid var(--gold);
+}
+
 .metric__value {
   display: block;
-  font-family: var(--font-head);
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 32px;
   color: var(--gold);
+  font-variant-numeric: tabular-nums;
 }
 
 .metric__label {
@@ -378,8 +515,25 @@ img { max-width: 100%; display: block; }
   color: rgba(255, 255, 255, 0.6);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .metric::before,
+  .metric::after {
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.5s var(--ease-out);
+  }
+
+  .metric::before { transform: translate(5px, 5px); }
+  .metric::after { transform: translate(-5px, -5px); }
+
+  .dashboard-mock.is-visible .metric::before,
+  .dashboard-mock.is-visible .metric::after {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
 /* ==========================================================================
-   Steps (Metodologia)
+   Steps (Metodologia) — a genuine ordered sequence, numbering earns its keep
    ========================================================================== */
 .steps {
   margin-top: 56px;
@@ -390,14 +544,14 @@ img { max-width: 100%; display: block; }
 
 .step {
   padding-top: 24px;
-  border-top: 2px solid var(--gold);
+  border-top: 1px solid var(--line);
 }
 
 .step__number {
   display: block;
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 22px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 20px;
   color: var(--gold);
   margin-bottom: 16px;
 }
@@ -409,7 +563,7 @@ img { max-width: 100%; display: block; }
 
 .step__text {
   font-size: 14px;
-  color: var(--ink-muted);
+  color: var(--slate);
 }
 
 /* ==========================================================================
@@ -427,6 +581,12 @@ img { max-width: 100%; display: block; }
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 36px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.offer-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-soft);
 }
 
 .offer-card--highlight {
@@ -436,9 +596,10 @@ img { max-width: 100%; display: block; }
 
 .offer-card__tag {
   display: inline-block;
+  font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--gold);
   background: rgba(200, 162, 74, 0.1);
@@ -457,13 +618,13 @@ img { max-width: 100%; display: block; }
   padding-left: 22px;
   margin-bottom: 14px;
   font-size: 15px;
-  color: var(--ink-muted);
+  color: var(--slate);
 }
 
 .offer-card__list li:last-child { margin-bottom: 0; }
 
 .offer-card__list li::before {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   top: 7px;
@@ -482,6 +643,7 @@ img { max-width: 100%; display: block; }
    Guarantee
    ========================================================================== */
 .guarantee {
+  position: relative;
   background: var(--navy);
   border: 1px solid var(--gold);
   border-radius: var(--radius-lg);
@@ -493,10 +655,10 @@ img { max-width: 100%; display: block; }
 
 .guarantee__eyebrow {
   display: block;
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold);
   margin-bottom: 18px;
@@ -524,7 +686,7 @@ img { max-width: 100%; display: block; }
 
 .faq-item summary {
   cursor: pointer;
-  font-family: var(--font-head);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 16px;
   list-style: none;
@@ -536,10 +698,11 @@ img { max-width: 100%; display: block; }
 .faq-item summary::-webkit-details-marker { display: none; }
 
 .faq-item summary::after {
-  content: "+";
-  font-size: 20px;
+  content: '+';
+  font-family: var(--font-mono);
+  font-size: 18px;
   color: var(--gold);
-  font-weight: 400;
+  font-weight: 500;
   margin-left: 16px;
   transition: transform 0.2s ease;
 }
@@ -551,7 +714,7 @@ img { max-width: 100%; display: block; }
 .faq-item p {
   margin-top: 14px;
   font-size: 15px;
-  color: var(--ink-muted);
+  color: var(--slate);
 }
 
 /* ==========================================================================
@@ -559,7 +722,7 @@ img { max-width: 100%; display: block; }
    ========================================================================== */
 .cta-final {
   background: var(--navy);
-  padding: 120px 0;
+  padding: 136px 0;
   text-align: center;
 }
 
@@ -600,7 +763,7 @@ img { max-width: 100%; display: block; }
 
 .footer__inner a {
   font-size: 14px;
-  color: var(--ink-muted);
+  color: var(--slate);
   transition: color 0.15s ease;
 }
 
@@ -610,29 +773,34 @@ img { max-width: 100%; display: block; }
   margin: 20px 0 0;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--slate-soft);
 }
 
 /* ==========================================================================
-   Scroll reveal
+   Scroll reveal (below-fold sections)
    ========================================================================== */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
+.reveal { opacity: 1; }
 
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ==========================================================================
    Responsive
    ========================================================================== */
 @media (max-width: 900px) {
-  :root { --section-pad: 80px; }
+  :root { --section-pad: 84px; }
 
   .nav { display: none; }
 
@@ -644,7 +812,7 @@ img { max-width: 100%; display: block; }
     display: flex;
     flex-direction: column;
     position: absolute;
-    top: 76px;
+    top: 80px;
     left: 0;
     right: 0;
     background: var(--white);
@@ -653,13 +821,12 @@ img { max-width: 100%; display: block; }
     gap: 18px;
   }
 
-  .nav.is-open a { color: var(--ink-muted); }
-
+  .nav.is-open a { color: var(--slate); }
   .nav.is-open a:hover { color: var(--navy); }
 
   .btn--header { display: none; }
 
-  .hero { padding: 140px 0 88px; }
+  .hero { padding: 148px 0 92px; }
 
   .compare { grid-template-columns: 1fr; }
 
@@ -674,6 +841,8 @@ img { max-width: 100%; display: block; }
   .offer-grid { grid-template-columns: 1fr; }
 
   .guarantee { padding: 36px 24px; }
+
+  .cta-final { padding: 96px 0; }
 
   .footer__inner { justify-content: center; text-align: center; }
 }
